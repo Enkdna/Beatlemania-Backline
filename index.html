@@ -46,7 +46,13 @@
     input[type="text"], textarea, select {
       min-height: 46px;
     }
-    /* Corrección de encuadre 1:1 del visor QR en iOS Safari */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     #qr-reader {
       position: relative;
       width: 100% !important;
@@ -67,7 +73,6 @@
     #qr-shaded-region {
       border-radius: 1rem;
     }
-    /* Estilo de impresión optimizado para etiquetas térmicas Brother */
     @media print {
       @page {
         margin: 4mm;
@@ -108,7 +113,6 @@
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-stageCard/95 backdrop-blur border-b border-slate-200 dark:border-stageBorder px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- SVG Bandera Británica -->
         <div class="w-10 h-7 rounded-md overflow-hidden shadow-sm border border-slate-300 dark:border-slate-700 shrink-0">
           <svg viewBox="0 0 60 30" class="w-full h-full object-cover">
             <clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
@@ -199,7 +203,7 @@
               <label for="show-roadie" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Encargado / Roadie
               </label>
-              <input id="show-roadie" type="text" placeholder="Ej: Mario / Carlos"
+              <input id="show-roadie" type="text" placeholder="Ej: Mario / Carlos / Cristian"
                 oninput="debouncedSaveShowMeta()"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm focus:outline-none focus:ring-2 focus:ring-ukRed" />
             </div>
@@ -209,7 +213,7 @@
             <label for="show-notes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Notas del Show (Opcional)
             </label>
-            <input id="show-notes" type="text" placeholder="Ej: Show formato acústico, sin amplis grandes"
+            <input id="show-notes" type="text" placeholder="Ej: Show formato completo, salida van 15:00"
               oninput="debouncedSaveShowMeta()"
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm focus:outline-none focus:ring-2 focus:ring-ukRed" />
           </div>
@@ -222,7 +226,7 @@
               </svg>
               Seleccionar Equipo para este Show
             </span>
-            <span id="active-gear-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-ukNavy text-white">8 ítems</span>
+            <span id="active-gear-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-ukNavy text-white">21 ítems</span>
           </button>
         </div>
       </div>
@@ -244,7 +248,7 @@
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p id="stage-count-1" class="font-black text-base">0/8</p>
+              <p id="stage-count-1" class="font-black text-base">0/21</p>
               <p id="stage-status-1" class="text-[10px] font-bold uppercase tracking-wider text-amber-500">PENDIENTE</p>
             </div>
           </div>
@@ -263,7 +267,7 @@
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p id="stage-count-2" class="font-black text-base">0/8</p>
+              <p id="stage-count-2" class="font-black text-base">0/21</p>
               <p id="stage-status-2" class="text-[10px] font-bold uppercase tracking-wider text-amber-500">PENDIENTE</p>
             </div>
           </div>
@@ -282,7 +286,7 @@
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p id="stage-count-3" class="font-black text-base">0/8</p>
+              <p id="stage-count-3" class="font-black text-base">0/21</p>
               <p id="stage-status-3" class="text-[10px] font-bold uppercase tracking-wider text-amber-500">PENDIENTE</p>
             </div>
           </div>
@@ -305,7 +309,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 id="scanner-stage-title" class="font-extrabold text-sm">Etapa 1: Salida Casa de Mario</h2>
-            <p id="scanner-progress-text" class="text-xs text-slate-500 dark:text-slate-400">0 de 8 bultos verificados</p>
+            <p id="scanner-progress-text" class="text-xs text-slate-500 dark:text-slate-400">0 de 21 bultos verificados</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-torch" onclick="toggleTorch()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 active:scale-95">
@@ -326,19 +330,27 @@
             <span class="text-xs font-black uppercase tracking-wider text-emerald-400">✓ Ítem Verificado</span>
             <span id="last-scan-code" class="text-xs font-mono font-bold text-emerald-300">BM-001</span>
           </div>
-          <p id="last-scan-name" class="font-bold text-sm">Bajo Höfner 500/1</p>
-          <p id="last-scan-contents" class="text-xs text-slate-300">Revisar interior: Correa, cable plug, paño.</p>
+          <p id="last-scan-name" class="font-bold text-sm">Acústica Pera</p>
+          <p id="last-scan-contents" class="text-xs text-slate-300">Revisar interior: Strap, pinza, capo amarillo y Poly.</p>
         </div>
       </div>
 
       <div id="missing-alert-box" class="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
         <div>
-          <p id="missing-alert-title" class="font-extrabold text-sm text-amber-400">Faltan 8 bultos por verificar</p>
+          <p id="missing-alert-title" class="font-extrabold text-sm text-amber-400">Faltan 21 bultos por verificar</p>
           <p class="text-xs text-slate-500 dark:text-slate-400">Escanea el QR o toca un ítem para check manual</p>
         </div>
         <button onclick="verifyStageComplete()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shrink-0 active:scale-95">
           Revisar
         </button>
+      </div>
+
+      <!-- Filtros rápidos por grupo de equipo -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filter-bar">
+        <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-ukNavy text-white shrink-0">Todo</button>
+        <button onclick="setCategoryFilter('Instrumentos')" data-cat="Instrumentos" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stageCard border border-slate-200 dark:border-stageBorder shrink-0">Guitarras / Bajos / Teclados</button>
+        <button onclick="setCategoryFilter('Audio / Maletas')" data-cat="Audio / Maletas" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stageCard border border-slate-200 dark:border-stageBorder shrink-0">Audio / Maletas</button>
+        <button onclick="setCategoryFilter('Escenario / Batería')" data-cat="Escenario / Batería" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stageCard border border-slate-200 dark:border-stageBorder shrink-0">Atriles / Batería</button>
       </div>
 
       <div class="space-y-2.5">
@@ -353,12 +365,15 @@
     <!-- PESTAÑA 3: EQUIPO Y GENERADOR DE QR -->
     <section id="tab-gear" class="hidden space-y-4">
       <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="font-extrabold text-base">Bodega &amp; Etiquetas QR</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Listo para imprimir en stickers Brother</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">21 bultos reales de gira (Beatlemania)</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="loadOfficialBeatlemaniaGear()" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30 active:scale-95">
+              Cargar Planilla Real (21)
+            </button>
             <button onclick="printAllQRs()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-stageDark border border-slate-200 dark:border-stageBorder active:scale-95">
               Imprimir QR
             </button>
@@ -438,7 +453,10 @@
         <h3 class="font-extrabold text-base">Equipo que viaja a este Show</h3>
         <button onclick="closeModal('modal-active-gear')" class="text-slate-400 hover:text-white font-bold text-lg px-2">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Desmarca lo que se queda en casa de Mario para este toque.</p>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Desmarca lo que se queda en bodega.</p>
+        <button onclick="selectAllActiveGear()" class="text-xs font-bold text-sky-400 hover:underline shrink-0">Marcar todos</button>
+      </div>
       <div id="active-gear-list" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
       <button onclick="closeModal('modal-active-gear')" class="w-full py-3 rounded-xl bg-ukRed text-white font-extrabold text-sm">
         Confirmar Selección
@@ -456,27 +474,24 @@
       <input type="hidden" id="edit-gear-id" />
       <div class="space-y-3">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Código QR (Ej: BM-009)</label>
-          <input id="gear-code" type="text" placeholder="BM-009" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm uppercase font-mono" />
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Código QR (Ej: BM-022)</label>
+          <input id="gear-code" type="text" placeholder="BM-022" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm uppercase font-mono" />
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nombre del Instrumento o Maleta</label>
           <input id="gear-name" type="text" placeholder="Ej: Case Guitarra Rickenbacker" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Categoría / Músico</label>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Categoría</label>
           <select id="gear-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm">
-            <option value="Guitarras">Guitarras (John / George)</option>
-            <option value="Bajo">Bajo (Paul)</option>
-            <option value="Batería">Batería (Ringo)</option>
-            <option value="Teclados">Teclados</option>
-            <option value="Audio / Monitoreo">Audio / Monitoreo</option>
-            <option value="Accesorios / Cables">Accesorios / Cables</option>
+            <option value="Instrumentos">Instrumentos (Guitarras / Bajos / Teclados)</option>
+            <option value="Audio / Maletas">Audio / Maletas / Cables / PC</option>
+            <option value="Escenario / Batería">Escenario / Atriles / Batería</option>
           </select>
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Contenido interno a revisar</label>
-          <textarea id="gear-contents" rows="2" placeholder="Ej: 2 cables XLR, fuente de poder, afinador, uñetas" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm"></textarea>
+          <textarea id="gear-contents" rows="3" placeholder="Ej: Strap, cable, afinador, trafos..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm"></textarea>
         </div>
       </div>
       <button onclick="saveGearItem()" class="w-full py-3 rounded-xl bg-ukRed text-white font-extrabold text-sm">
@@ -492,7 +507,7 @@
         <span id="qr-modal-code" class="font-mono font-black text-xs px-2.5 py-1 rounded-lg bg-ukNavy text-white">BM-001</span>
         <button onclick="closeModal('modal-qr-view')" class="text-slate-400 hover:text-white font-bold text-lg px-2">✕</button>
       </div>
-      <h3 id="qr-modal-name" class="font-extrabold text-base">Bajo Höfner 500/1</h3>
+      <h3 id="qr-modal-name" class="font-extrabold text-base">Acústica Pera</h3>
       <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center mx-auto shadow-inner">
         <div id="qr-canvas-container"></div>
       </div>
@@ -541,29 +556,44 @@
 
     enableIndexedDbPersistence(db).catch(() => {});
 
-    const DEFAULT_GEAR = [
-      { id: '1', code: 'BM-001', name: 'Case Bajo Höfner 500/1', category: 'Bajo', contents: 'Bajo Höfner, correa cuero, cable plug, paño microfibra' },
-      { id: '2', code: 'BM-002', name: 'Case Rickenbacker 325', category: 'Guitarras', contents: 'Guitarra Rickenbacker, correa, capodastro, uñetas' },
-      { id: '3', code: 'BM-003', name: 'Case Gretsch Country Gentleman', category: 'Guitarras', contents: 'Guitarra Gretsch, palanca trémolo, cable, correa' },
-      { id: '4', code: 'BM-004', name: 'Amplificador Vox AC30', category: 'Guitarras', contents: 'Funda protectora, cable poder AC, footswitch' },
-      { id: '5', code: 'BM-005', name: 'Maleta Pedales & Fuentes', category: 'Accesorios / Cables', contents: 'Pedalboard, 2 fuentes 9V, 4 cables interpedal, afinador' },
-      { id: '6', code: 'BM-006', name: 'Maleta Batería & Hardware', category: 'Batería', contents: 'Caja Ludwig, pedal bombo, baquetas, llave afinación' },
-      { id: '7', code: 'BM-007', name: 'Rack In-Ears & Consola', category: 'Audio / Monitoreo', contents: 'Mixer digital, router Wi-Fi, 4 bodypacks, cables XLR' },
-      { id: '8', code: 'BM-008', name: 'Maleta Atriles & Micrófonos', category: 'Audio / Monitoreo', contents: '4 atriles boom, 4 micrófonos voz, clamps batería' }
+    // INVENTARIO REAL DE BEATLEMANIA (21 BULTOS QR)
+    const OFFICIAL_GEAR = [
+      { id: '1', code: 'BM-001', name: 'Acústica Pera', category: 'Instrumentos', contents: 'Strap + pinza + capo amarillo + Poly' },
+      { id: '2', code: 'BM-002', name: 'J300 Mario', category: 'Instrumentos', contents: 'Strap + pinza + capo rojo + Poly' },
+      { id: '3', code: 'BM-003', name: 'J200 Mario', category: 'Instrumentos', contents: 'Strap + afinador piso negro + capo gris' },
+      { id: '4', code: 'BM-004', name: 'Eléctrica Epiphone Casino (Mario)', category: 'Instrumentos', contents: 'Strap' },
+      { id: '5', code: 'BM-005', name: 'Eléctrica Madera (Tomás)', category: 'Instrumentos', contents: 'Strap + pinza' },
+      { id: '6', code: 'BM-006', name: 'Eléctrica Epiphone Coupe', category: 'Instrumentos', contents: 'Strap + capo resorte + pinza' },
+      { id: '7', code: 'BM-007', name: 'Bajo Contemporary Café', category: 'Instrumentos', contents: 'Strap + afinador piso + pinza + trafo' },
+      { id: '8', code: 'BM-008', name: 'Bajo High Series', category: 'Instrumentos', contents: 'Strap + trafo + afinador negro doble' },
+      { id: '9', code: 'BM-009', name: 'Teclado Korg', category: 'Instrumentos', contents: 'Pedal + trafo' },
+      { id: '10', code: 'BM-010', name: 'Piano Yamaha', category: 'Instrumentos', contents: 'Pedal + trafo' },
+      { id: '11', code: 'BM-011', name: 'Maleta Nueva (Consola / Red)', category: 'Audio / Maletas', contents: 'Case MR18 (antena, cable poder, adapt. iPad, 1 ethernet azul), Router + trafo + copla ethernet, Power Play nuevo + cable poder, 3 ethernet amarillos + 1 blanco, trafo piano + trafo teclado, audífonos Shure Mickey' },
+      { id: '12', code: 'BM-012', name: 'Case Micrófonos', category: 'Audio / Maletas', contents: '3 mic Beta 87, 1 Beta 58 + 2 SM58 + Shure interruptor, lámpara Mario + probador corriente, 5 alargadores fonos + adaptador, 3 pilas AAA + 1 batería 3V' },
+      { id: '13', code: 'BM-013', name: 'Maletita In-Ear', category: 'Audio / Maletas', contents: '2 trafo In-Ear, 4 case In-Ear (transmisor, receptor, adapt. plug-canon, conector USB), 2 audífonos (negro + transparente)' },
+      { id: '14', code: 'BM-014', name: 'Maleta Pedaleras y PM (962)', category: 'Audio / Maletas', contents: 'Pedalera Mario (plug corto, PW 5 azul, trafo PW, 2 cables trafo, 1 cable múltiple), Pedalera Tomás (Power 5 azul, trafo Power, 3 cables trafo Apple), 6 PM16 + 5 bases + 5 prensas' },
+      { id: '15', code: 'BM-015', name: 'Maleta Gris Cables (Audio)', category: 'Audio / Maletas', contents: '18 plug-plug stereo, 10 XLR, 2 XLR cortos, 1 XLR plug, 2 XLR 15 mts, 3 XLR canon cortos parlante' },
+      { id: '16', code: 'BM-016', name: 'Maleta Gris Nueva (Red y Corriente)', category: 'Audio / Maletas', contents: '8 cables ethernet, 1 ethernet 50 mts, 8 cables poder, 11 zapatillas, alargador gris + alargador naranja' },
+      { id: '17', code: 'BM-017', name: 'Atriles, Pisos y Logo', category: 'Escenario / Batería', contents: '2 atriles teclados, 4 pisos, 2 atriles acústica + 4 eléctricas + atril redondo + múltiple, Mesa Mario, 1 atril mic, atril música, Logo Ministerio' },
+      { id: '18', code: 'BM-018', name: 'Maleta Morada Accesorios', category: 'Audio / Maletas', contents: 'Melódica Joaco, reloj + trafo, 2 claves + pandero, cencerro + baqueta + bongo + 2 huevos, 4 paños negros + gaffer' },
+      { id: '19', code: 'BM-019', name: 'Bolso PC', category: 'Audio / Maletas', contents: 'iPad + cargador + PC + cargador, mousepad + mouse' },
+      { id: '20', code: 'BM-020', name: 'Batería — Bolso PAD y Cerebro', category: 'Escenario / Batería', contents: 'Bolso batería PAD + 1 cerebro' },
+      { id: '21', code: 'BM-021', name: 'Batería — 2 Maletas Negras con Fierros', category: 'Escenario / Batería', contents: '2 maletas negras con fierros y hardware' }
     ];
 
     let state = {
-      gear: JSON.parse(localStorage.getItem('bm_gear')) || DEFAULT_GEAR,
-      show: JSON.parse(localStorage.getItem('bm_show')) || {
-        venue: '',
+      gear: JSON.parse(localStorage.getItem('bm_gear_v2')) || OFFICIAL_GEAR,
+      show: JSON.parse(localStorage.getItem('bm_show_v2')) || {
+        venue: 'Teatro Oriente',
         date: new Date().toISOString().split('T')[0],
         roadie: '',
         notes: '',
-        activeIds: DEFAULT_GEAR.map(g => g.id),
+        activeIds: OFFICIAL_GEAR.map(g => g.id),
         checks: { 1: [], 2: [], 3: [] }
       },
       history: [],
       currentStage: 1,
+      categoryFilter: 'ALL',
       soundOn: localStorage.getItem('bm_sound') !== 'false',
       theme: localStorage.getItem('bm_theme') || 'dark'
     };
@@ -591,8 +621,8 @@
     }
 
     async function syncToCloud() {
-      localStorage.setItem('bm_gear', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v2', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v2', JSON.stringify(state.show));
       if (isRemoteUpdate) return;
       try {
         await setDoc(stateDocRef, {
@@ -630,8 +660,8 @@
           }
         };
       }
-      localStorage.setItem('bm_gear', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v2', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v2', JSON.stringify(state.show));
 
       if (document.activeElement?.id !== 'show-venue') document.getElementById('show-venue').value = state.show.venue;
       if (document.activeElement?.id !== 'show-date') document.getElementById('show-date').value = state.show.date;
@@ -650,6 +680,16 @@
       state.history = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
       renderHistory();
     }, () => {});
+
+    window.loadOfficialBeatlemaniaGear = async function () {
+      if (!confirm('¿Cargar los 21 bultos reales de la planilla de Beatlemania en la nube?')) return;
+      state.gear = JSON.parse(JSON.stringify(OFFICIAL_GEAR));
+      state.show.activeIds = state.gear.map(g => g.id);
+      state.show.checks = { 1: [], 2: [], 3: [] };
+      await syncToCloud();
+      renderAll();
+      showToast('¡Inventario real de 21 ítems cargado!');
+    };
 
     window.toggleTheme = function () {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -814,6 +854,13 @@
       document.getElementById('modal-active-gear').classList.remove('hidden');
     };
 
+    window.selectAllActiveGear = function () {
+      state.show.activeIds = state.gear.map(g => g.id);
+      syncToCloud();
+      openActiveGearModal();
+      renderAll();
+    };
+
     window.toggleActiveGearItem = function (id) {
       const idx = state.show.activeIds.indexOf(id);
       if (idx > -1) {
@@ -837,6 +884,18 @@
     window.setStage = function (stage) {
       state.currentStage = stage;
       document.getElementById('last-scan-banner').classList.add('hidden');
+      renderScannerUI();
+    };
+
+    window.setCategoryFilter = function (cat) {
+      state.categoryFilter = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-ukNavy text-white shrink-0';
+        } else {
+          btn.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stageCard border border-slate-200 dark:border-stageBorder shrink-0';
+        }
+      });
       renderScannerUI();
     };
 
@@ -910,7 +969,11 @@
         alertTitle.textContent = `Faltan ${missingCount} bulto${missingCount === 1 ? '' : 's'} por verificar`;
       }
 
-      const sorted = [...activeGear].sort((a, b) => {
+      const filtered = state.categoryFilter === 'ALL'
+        ? activeGear
+        : activeGear.filter(g => g.category === state.categoryFilter);
+
+      const sorted = [...filtered].sort((a, b) => {
         const aOk = checkedIds.includes(a.id) ? 1 : 0;
         const bOk = checkedIds.includes(b.id) ? 1 : 0;
         return aOk - bOk;
@@ -932,7 +995,7 @@
                 <span class="text-[11px] font-semibold text-slate-400 truncate">${item.category}</span>
               </div>
               <p class="font-bold text-sm mt-1 ${isChecked ? 'line-through text-slate-400' : ''}">${item.name}</p>
-              ${item.contents ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Interior: ${item.contents}</p>` : ''}
+              ${item.contents ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">Interior: ${item.contents}</p>` : ''}
             </div>
             <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-black text-sm ${
               isChecked
@@ -1137,7 +1200,7 @@
         document.getElementById('gear-modal-title').textContent = 'Nuevo Equipo / Maleta';
         document.getElementById('gear-code').value = `BM-${nextNum}`;
         document.getElementById('gear-name').value = '';
-        document.getElementById('gear-category').value = 'Guitarras';
+        document.getElementById('gear-category').value = 'Instrumentos';
         document.getElementById('gear-contents').value = '';
       }
       document.getElementById('modal-gear-form').classList.remove('hidden');
@@ -1202,7 +1265,6 @@
       link.click();
     };
 
-    // Impresión optimizada para stickers Brother (1 etiqueta centrada por corte)
     window.printAllQRs = function () {
       const grid = document.getElementById('print-grid');
       grid.innerHTML = '';
