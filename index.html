@@ -9,6 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -130,6 +131,7 @@
           <div class="flex items-center gap-1.5">
             <h1 class="font-black tracking-tight text-base sm:text-lg truncate">BEATLEMANIA</h1>
             <span class="bg-ukRed text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">CREW</span>
+            <span class="text-[10px] font-mono text-slate-400">v2.2</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
@@ -345,7 +347,6 @@
         </button>
       </div>
 
-      <!-- Filtros rápidos por grupo de equipo -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filter-bar">
         <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-ukNavy text-white shrink-0">Todo</button>
         <button onclick="setCategoryFilter('Instrumentos')" data-cat="Instrumentos" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stageCard border border-slate-200 dark:border-stageBorder shrink-0">Guitarras / Bajos / Teclados</button>
@@ -362,25 +363,36 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 3: EQUIPO Y GENERADOR DE QR -->
+    <!-- PESTAÑA 3: EQUIPO, IMPORTAR EXCEL Y GENERADOR DE QR -->
     <section id="tab-gear" class="hidden space-y-4">
-      <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 space-y-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-base">Bodega &amp; Etiquetas QR</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">21 bultos reales de gira (Beatlemania)</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Sincroniza la base de datos desde Excel o un clic</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="loadOfficialBeatlemaniaGear()" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30 active:scale-95">
-              Cargar Planilla Real (21)
-            </button>
-            <button onclick="printAllQRs()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-stageDark border border-slate-200 dark:border-stageBorder active:scale-95">
-              Imprimir QR
-            </button>
-            <button onclick="openGearFormModal()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-ukRed text-white active:scale-95">
-              + Agregar
-            </button>
-          </div>
+          <button onclick="openGearFormModal()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-ukRed text-white active:scale-95 shrink-0">
+            + Agregar
+          </button>
+        </div>
+
+        <!-- Botones de carga de base de datos desde Excel -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button onclick="loadOfficialBeatlemaniaGear()" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-ukNavy text-white shadow active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>⚡ Cargar Planilla Teatro Oriente (21)</span>
+          </button>
+
+          <label class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/25 cursor-pointer active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>📊 Importar Archivo Excel (.xlsx)</span>
+            <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-stageBorder">
+          <span id="gear-total-label" class="text-xs font-bold text-slate-400">21 bultos registrados en nube</span>
+          <button onclick="printAllQRs()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-stageDark border border-slate-200 dark:border-stageBorder active:scale-95">
+            🖨️ Imprimir Stickers Brother
+          </button>
         </div>
       </div>
 
@@ -556,7 +568,7 @@
 
     enableIndexedDbPersistence(db).catch(() => {});
 
-    // INVENTARIO REAL DE BEATLEMANIA (21 BULTOS QR)
+    // INVENTARIO REAL DE BEATLEMANIA (21 BULTOS QR - PLANILLA TEATRO ORIENTE)
     const OFFICIAL_GEAR = [
       { id: '1', code: 'BM-001', name: 'Acústica Pera', category: 'Instrumentos', contents: 'Strap + pinza + capo amarillo + Poly' },
       { id: '2', code: 'BM-002', name: 'J300 Mario', category: 'Instrumentos', contents: 'Strap + pinza + capo rojo + Poly' },
@@ -582,8 +594,8 @@
     ];
 
     let state = {
-      gear: JSON.parse(localStorage.getItem('bm_gear_v2')) || OFFICIAL_GEAR,
-      show: JSON.parse(localStorage.getItem('bm_show_v2')) || {
+      gear: JSON.parse(localStorage.getItem('bm_gear_v22')) || OFFICIAL_GEAR,
+      show: JSON.parse(localStorage.getItem('bm_show_v22')) || {
         venue: 'Teatro Oriente',
         date: new Date().toISOString().split('T')[0],
         roadie: '',
@@ -621,8 +633,8 @@
     }
 
     async function syncToCloud() {
-      localStorage.setItem('bm_gear_v2', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show_v2', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v22', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v22', JSON.stringify(state.show));
       if (isRemoteUpdate) return;
       try {
         await setDoc(stateDocRef, {
@@ -660,8 +672,8 @@
           }
         };
       }
-      localStorage.setItem('bm_gear_v2', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show_v2', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v22', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v22', JSON.stringify(state.show));
 
       if (document.activeElement?.id !== 'show-venue') document.getElementById('show-venue').value = state.show.venue;
       if (document.activeElement?.id !== 'show-date') document.getElementById('show-date').value = state.show.date;
@@ -682,13 +694,116 @@
     }, () => {});
 
     window.loadOfficialBeatlemaniaGear = async function () {
-      if (!confirm('¿Cargar los 21 bultos reales de la planilla de Beatlemania en la nube?')) return;
+      if (!confirm('¿Sobrescribir la nube con los 21 bultos reales de la planilla Teatro Oriente?')) return;
       state.gear = JSON.parse(JSON.stringify(OFFICIAL_GEAR));
       state.show.activeIds = state.gear.map(g => g.id);
       state.show.checks = { 1: [], 2: [], 3: [] };
       await syncToCloud();
       renderAll();
-      showToast('¡Inventario real de 21 ítems cargado!');
+      showToast('¡Base de datos actualizada con los 21 ítems reales!');
+    };
+
+    // IMPORTADOR INTELIGENTE DE PLANILLAS EXCEL (.xlsx) DE MARIO
+    window.handleExcelImport = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellStyles: true });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const range = XLSX.utils.decode_range(sheet['!ref']);
+
+          const parsedItems = [];
+          let currentContainer = null;
+
+          // Detectar encabezados de maletas (en negrita o palabras clave) vs contenido
+          const containerKeywords = ['MALETA', 'CASE', 'BOLSO', 'ATRILES', 'BATERIA'];
+
+          for (let r = range.s.r; r <= range.e.r; r++) {
+            const cellAddress = XLSX.utils.encode_cell({ r, c: 0 });
+            const cell = sheet[cellAddress];
+            if (!cell || cell.v === undefined || cell.v === null) {
+              // Fila vacía separa bloques
+              if (currentContainer) {
+                parsedItems.push(currentContainer);
+                currentContainer = null;
+              }
+              continue;
+            }
+
+            const rawText = String(cell.v).trim();
+            if (!rawText) continue;
+
+            const upper = rawText.toUpperCase();
+            const isBold = cell.s && cell.s.font && cell.s.font.bold;
+            const startsWithContainer = containerKeywords.some(k => upper.startsWith(k));
+
+            if (isBold || startsWithContainer) {
+              if (currentContainer) parsedItems.push(currentContainer);
+              currentContainer = {
+                name: rawText,
+                contentsList: []
+              };
+            } else if (currentContainer) {
+              currentContainer.contentsList.push(rawText);
+            } else {
+              // Ítem individual (ej: guitarra, bajo, teclado con "+ accesorios")
+              const parts = rawText.split('+');
+              const mainName = parts[0].trim();
+              const extra = parts.slice(1).map(p => p.trim()).filter(Boolean).join(' + ');
+              parsedItems.push({
+                name: mainName,
+                contentsList: extra ? [extra] : []
+              });
+            }
+          }
+          if (currentContainer) parsedItems.push(currentContainer);
+
+          if (parsedItems.length === 0) {
+            alert('No se encontraron ítems válidos en la primera columna del Excel.');
+            return;
+          }
+
+          const newGear = parsedItems.map((it, idx) => {
+            const code = `BM-${String(idx + 1).padStart(3, '0')}`;
+            const upperName = it.name.toUpperCase();
+            let category = 'Audio / Maletas';
+            if (/(ACUSTICA|J300|J200|ELECTRICA|BAJO|TECLADO|PIANO|GUITARRA)/.test(upperName)) {
+              category = 'Instrumentos';
+            } else if (/(ATRIL|PISO|BATERIA|LOGO|MESA)/.test(upperName)) {
+              category = 'Escenario / Batería';
+            }
+            return {
+              id: String(idx + 1),
+              code,
+              name: it.name,
+              category,
+              contents: it.contentsList.join(', ')
+            };
+          });
+
+          if (!confirm(`Se detectaron ${newGear.length} bultos QR desde "${file.name}". ¿Subirlos ahora a Firebase para todo el equipo?`)) {
+            event.target.value = '';
+            return;
+          }
+
+          state.gear = newGear;
+          state.show.activeIds = newGear.map(g => g.id);
+          state.show.checks = { 1: [], 2: [], 3: [] };
+          await syncToCloud();
+          renderAll();
+          showToast(`¡${newGear.length} ítems importados desde Excel a la nube!`);
+        } catch (err) {
+          alert('Error al leer el archivo Excel: ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
     };
 
     window.toggleTheme = function () {
@@ -751,7 +866,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     };
 
     window.switchTab = function (tab) {
@@ -903,6 +1018,7 @@
       const activeGear = getActiveGear();
       const total = activeGear.length;
       document.getElementById('active-gear-badge').textContent = `${total} ítems`;
+      document.getElementById('gear-total-label').textContent = `${state.gear.length} bultos registrados en nube`;
 
       [1, 2, 3].forEach(stage => {
         const checkedCount = activeGear.filter(g => state.show.checks[stage].includes(g.id)).length;
