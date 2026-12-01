@@ -34,7 +34,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior-y: none;
     }
-    /* Corrección específica para input date en Safari / iOS */
     input[type="date"] {
       -webkit-appearance: none;
       appearance: none;
@@ -76,11 +75,11 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-stageDark dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
 
-  <!-- HEADER CON BANDERA BRITÁNICA -->
+  <!-- HEADER CON BANDERA BRITÁNICA Y ESTADO NUBE -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-stageCard/95 backdrop-blur border-b border-slate-200 dark:border-stageBorder px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- SVG Bandera Británica (Union Jack) -->
+        <!-- SVG Bandera Británica -->
         <div class="w-10 h-7 rounded-md overflow-hidden shadow-sm border border-slate-300 dark:border-slate-700 shrink-0">
           <svg viewBox="0 0 60 30" class="w-full h-full object-cover">
             <clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
@@ -99,7 +98,10 @@
             <h1 class="font-black tracking-tight text-base sm:text-lg truncate">BEATLEMANIA</h1>
             <span class="bg-ukRed text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">CREW</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Backline &amp; Gear Check QR</p>
+          <div class="flex items-center gap-1.5">
+            <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <p id="cloud-status-text" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Conectando nube...</p>
+          </div>
         </div>
       </div>
 
@@ -132,7 +134,6 @@
 
     <!-- PESTAÑA 1: SHOW Y FLUJO DE 3 CHECKPOINTS -->
     <section id="tab-show" class="space-y-5">
-      <!-- Tarjeta Datos del Show -->
       <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -146,24 +147,22 @@
         </div>
 
         <div class="space-y-3.5">
-          <!-- Recinto -->
           <div>
             <label for="show-venue" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Recinto / Lugar
             </label>
             <input id="show-venue" type="text" placeholder="Ej: Teatro Oriente / Casino Enjoy"
-              oninput="saveShowMeta()"
+              oninput="debouncedSaveShowMeta()"
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm focus:outline-none focus:ring-2 focus:ring-ukRed" />
           </div>
 
-          <!-- Fecha y Roadie apilados limpiamente en móvil y en 2 columnas iguales en pantallas más amplias -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="w-full">
               <label for="show-date" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Fecha del Show
               </label>
               <input id="show-date" type="date"
-                onchange="saveShowMeta()"
+                onchange="saveShowMetaNow()"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm focus:outline-none focus:ring-2 focus:ring-ukRed" />
             </div>
 
@@ -172,22 +171,20 @@
                 Encargado / Roadie
               </label>
               <input id="show-roadie" type="text" placeholder="Ej: Mario / Carlos"
-                oninput="saveShowMeta()"
+                oninput="debouncedSaveShowMeta()"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm focus:outline-none focus:ring-2 focus:ring-ukRed" />
             </div>
           </div>
 
-          <!-- Notas -->
           <div>
             <label for="show-notes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Notas del Show (Opcional)
             </label>
             <input id="show-notes" type="text" placeholder="Ej: Show formato acústico, sin amplis grandes"
-              oninput="saveShowMeta()"
+              oninput="debouncedSaveShowMeta()"
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder text-sm focus:outline-none focus:ring-2 focus:ring-ukRed" />
           </div>
 
-          <!-- Selector de equipos activos para este show -->
           <button onclick="openActiveGearModal()"
             class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 dark:bg-stageDark border border-slate-200 dark:border-stageBorder hover:border-ukRed transition active:scale-[0.99]">
             <span class="flex items-center gap-2.5 text-sm font-semibold">
@@ -208,7 +205,6 @@
           <span class="text-xs text-slate-500 dark:text-slate-400">Toca una etapa para escanear</span>
         </div>
 
-        <!-- Etapa 1 -->
         <button onclick="startStageScan(1)" class="w-full text-left bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 shadow-sm hover:border-ukRed transition active:scale-[0.99] space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -228,7 +224,6 @@
           </div>
         </button>
 
-        <!-- Etapa 2 -->
         <button onclick="startStageScan(2)" class="w-full text-left bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 shadow-sm hover:border-ukRed transition active:scale-[0.99] space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -248,7 +243,6 @@
           </div>
         </button>
 
-        <!-- Etapa 3 -->
         <button onclick="startStageScan(3)" class="w-full text-left bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 shadow-sm hover:border-ukRed transition active:scale-[0.99] space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -272,14 +266,12 @@
 
     <!-- PESTAÑA 2: ESCÁNER QR Y LISTA POR DESCARTE -->
     <section id="tab-scanner" class="hidden space-y-4">
-      <!-- Selector rápido de etapa -->
       <div class="grid grid-cols-3 gap-2 bg-white dark:bg-stageCard p-1.5 rounded-2xl border border-slate-200 dark:border-stageBorder">
         <button onclick="setStage(1)" id="pill-stage-1" class="py-2 px-2 rounded-xl text-xs font-extrabold transition">1. Casa Mario</button>
         <button onclick="setStage(2)" id="pill-stage-2" class="py-2 px-2 rounded-xl text-xs font-extrabold transition">2. Post-Show</button>
         <button onclick="setStage(3)" id="pill-stage-3" class="py-2 px-2 rounded-xl text-xs font-extrabold transition">3. Carga Van</button>
       </div>
 
-      <!-- Visor de Cámara -->
       <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 space-y-3 shadow-sm">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -300,7 +292,6 @@
           <span>Toca "Activar Cámara" para leer códigos QR</span>
         </div>
 
-        <!-- Alerta de último ítem escaneado + contenido interno -->
         <div id="last-scan-banner" class="hidden rounded-xl p-3.5 bg-emerald-500/15 border border-emerald-500/40 space-y-1">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black uppercase tracking-wider text-emerald-400">✓ Ítem Verificado</span>
@@ -311,7 +302,6 @@
         </div>
       </div>
 
-      <!-- Alerta de Faltantes / Estado Etapa -->
       <div id="missing-alert-box" class="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
         <div>
           <p id="missing-alert-title" class="font-extrabold text-sm text-amber-400">Faltan 8 bultos por verificar</p>
@@ -322,7 +312,6 @@
         </button>
       </div>
 
-      <!-- Lista por Descarte -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Inventario del Show (Por Descarte)</h3>
@@ -338,7 +327,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-base">Bodega &amp; Etiquetas QR</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Configura maletas, contenido y descarga QR</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Sincronizado en la nube para todo el equipo</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="printAllQRs()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-stageDark border border-slate-200 dark:border-stageBorder active:scale-95">
@@ -354,11 +343,11 @@
       <div id="gear-list-container" class="space-y-3"></div>
     </section>
 
-    <!-- PESTAÑA 4: REPORTE WHATSAPP -->
-    <section id="tab-report" class="hidden space-y-4">
+    <!-- PESTAÑA 4: REPORTE WHATSAPP E HISTORIAL DE SHOWS -->
+    <section id="tab-report" class="hidden space-y-5">
       <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 space-y-4 shadow-sm">
         <div>
-          <h2 class="font-extrabold text-base">Reporte para WhatsApp</h2>
+          <h2 class="font-extrabold text-base">Reporte del Show Actual</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Listo para enviar al grupo de Beatlemania</p>
         </div>
 
@@ -367,6 +356,15 @@
         <button onclick="copyWhatsAppReport()" class="w-full py-3.5 rounded-xl font-extrabold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg active:scale-[0.99] transition">
           Copiar Reporte para WhatsApp
         </button>
+      </div>
+
+      <!-- Historial de Shows Archivados en Firestore -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Historial de Shows Anteriores</h3>
+          <span id="history-count-badge" class="text-xs font-bold text-slate-400">0 guardados</span>
+        </div>
+        <div id="history-list-container" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -454,7 +452,7 @@
         </div>
       </div>
       <button onclick="saveGearItem()" class="w-full py-3 rounded-xl bg-ukRed text-white font-extrabold text-sm">
-        Guardar Equipo
+        Guardar en Nube
       </button>
     </div>
   </div>
@@ -486,7 +484,37 @@
   <!-- TOAST -->
   <div id="toast" class="fixed top-20 inset-x-4 max-w-sm mx-auto z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-bold text-center shadow-xl border border-slate-700"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      collection,
+      onSnapshot,
+      query,
+      orderBy,
+      limit,
+      enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOEikxUHJN4Qvk4SOsRdeYPDaDiH9zYwc",
+      authDomain: "beatlemania-backline.firebaseapp.com",
+      projectId: "beatlemania-backline",
+      storageBucket: "beatlemania-backline.firebasestorage.app",
+      messagingSenderId: "1051177855629",
+      appId: "1:1051177855629:web:08cb1f56f18bdc2e4cd0c4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Persistencia offline para teatros o casinos sin señal
+    enableIndexedDbPersistence(db).catch(() => {});
+
     const DEFAULT_GEAR = [
       { id: '1', code: 'BM-001', name: 'Case Bajo Höfner 500/1', category: 'Bajo', contents: 'Bajo Höfner, correa cuero, cable plug, paño microfibra' },
       { id: '2', code: 'BM-002', name: 'Case Rickenbacker 325', category: 'Guitarras', contents: 'Guitarra Rickenbacker, correa, capodastro, uñetas' },
@@ -508,37 +536,105 @@
         activeIds: DEFAULT_GEAR.map(g => g.id),
         checks: { 1: [], 2: [], 3: [] }
       },
+      history: [],
       currentStage: 1,
       soundOn: localStorage.getItem('bm_sound') !== 'false',
       theme: localStorage.getItem('bm_theme') || 'dark'
     };
 
+    const stateDocRef = doc(db, 'beatlemania', 'live_state');
+    const historyColRef = collection(db, 'beatlemania_history');
+
+    let isRemoteUpdate = false;
     let html5QrCode = null;
     let cameraActive = false;
     let torchOn = false;
     let lastScannedCode = '';
     let lastScanTime = 0;
 
-    function init() {
-      applyTheme(state.theme);
-      updateSoundIcon();
-      document.getElementById('show-venue').value = state.show.venue || '';
-      document.getElementById('show-date').value = state.show.date || new Date().toISOString().split('T')[0];
-      document.getElementById('show-roadie').value = state.show.roadie || '';
-      document.getElementById('show-notes').value = state.show.notes || '';
-      renderAll();
+    function setCloudStatus(connected, label) {
+      const dot = document.getElementById('cloud-dot');
+      const text = document.getElementById('cloud-status-text');
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        text.textContent = label || 'Nube sincronizada';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        text.textContent = label || 'Modo offline (guardado local)';
+      }
     }
 
-    function saveState() {
+    async function syncToCloud() {
       localStorage.setItem('bm_gear', JSON.stringify(state.gear));
       localStorage.setItem('bm_show', JSON.stringify(state.show));
+      if (isRemoteUpdate) return;
+      try {
+        await setDoc(stateDocRef, {
+          gear: state.gear,
+          show: state.show,
+          updatedAt: Date.now()
+        }, { merge: true });
+        setCloudStatus(true, 'Nube sincronizada');
+      } catch (err) {
+        setCloudStatus(false, 'Sin conexión (respaldo local)');
+      }
     }
 
-    function toggleTheme() {
+    // Escucha en tiempo real de cambios hechos desde cualquier teléfono
+    onSnapshot(stateDocRef, (snapshot) => {
+      if (!snapshot.exists()) {
+        // Inicializar Firestore por primera vez con los datos locales actuales
+        syncToCloud();
+        return;
+      }
+      const data = snapshot.data();
+      isRemoteUpdate = true;
+      if (Array.isArray(data.gear) && data.gear.length > 0) {
+        state.gear = data.gear;
+      }
+      if (data.show) {
+        state.show = {
+          venue: data.show.venue || '',
+          date: data.show.date || new Date().toISOString().split('T')[0],
+          roadie: data.show.roadie || '',
+          notes: data.show.notes || '',
+          activeIds: Array.isArray(data.show.activeIds) ? data.show.activeIds : state.gear.map(g => g.id),
+          checks: {
+            1: (data.show.checks && data.show.checks[1]) || [],
+            2: (data.show.checks && data.show.checks[2]) || [],
+            3: (data.show.checks && data.show.checks[3]) || []
+          }
+        };
+      }
+      localStorage.setItem('bm_gear', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show', JSON.stringify(state.show));
+
+      // Actualizar inputs solo si no están siendo editados activamente
+      if (document.activeElement?.id !== 'show-venue') document.getElementById('show-venue').value = state.show.venue;
+      if (document.activeElement?.id !== 'show-date') document.getElementById('show-date').value = state.show.date;
+      if (document.activeElement?.id !== 'show-roadie') document.getElementById('show-roadie').value = state.show.roadie;
+      if (document.activeElement?.id !== 'show-notes') document.getElementById('show-notes').value = state.show.notes;
+
+      renderAll();
+      setCloudStatus(true, snapshot.metadata.fromCache ? 'Nube en caché local' : 'Nube sincronizada');
+      isRemoteUpdate = false;
+    }, () => {
+      setCloudStatus(false, 'Modo offline (guardado local)');
+    });
+
+    // Escucha en tiempo real del historial de shows
+    const historyQuery = query(historyColRef, orderBy('archivedAt', 'desc'), limit(25));
+    onSnapshot(historyQuery, (snap) => {
+      state.history = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      renderHistory();
+    }, () => {});
+
+    // EXPONER FUNCIONES AL DOM
+    window.toggleTheme = function () {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       localStorage.setItem('bm_theme', state.theme);
       applyTheme(state.theme);
-    }
+    };
 
     function applyTheme(theme) {
       const html = document.documentElement;
@@ -553,12 +649,12 @@
       }
     }
 
-    function toggleSound() {
+    window.toggleSound = function () {
       state.soundOn = !state.soundOn;
       localStorage.setItem('bm_sound', state.soundOn);
       updateSoundIcon();
       showToast(state.soundOn ? 'Sonido activado' : 'Sonido silenciado');
-    }
+    };
 
     function updateSoundIcon() {
       document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundOn);
@@ -589,15 +685,15 @@
       } catch (e) {}
     }
 
-    function showToast(msg) {
+    window.showToast = function (msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
+    };
 
-    function switchTab(tab) {
+    window.switchTab = function (tab) {
       ['show', 'scanner', 'gear', 'report'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById('nav-' + t);
@@ -612,20 +708,55 @@
       if (tab !== 'scanner' && cameraActive) {
         stopCamera();
       }
-      if (tab === 'report') renderReport();
+      if (tab === 'report') {
+        renderReport();
+        renderHistory();
+      }
       if (tab === 'scanner') renderScannerUI();
-    }
+    };
 
-    function saveShowMeta() {
+    let metaTimer = null;
+    window.debouncedSaveShowMeta = function () {
       state.show.venue = document.getElementById('show-venue').value;
       state.show.date = document.getElementById('show-date').value;
       state.show.roadie = document.getElementById('show-roadie').value;
       state.show.notes = document.getElementById('show-notes').value;
-      saveState();
-    }
+      clearTimeout(metaTimer);
+      metaTimer = setTimeout(() => syncToCloud(), 500);
+    };
 
-    function resetNewShow() {
-      if (!confirm('¿Iniciar un nuevo show y reiniciar los 3 chequeos a cero?')) return;
+    window.saveShowMetaNow = function () {
+      state.show.venue = document.getElementById('show-venue').value;
+      state.show.date = document.getElementById('show-date').value;
+      state.show.roadie = document.getElementById('show-roadie').value;
+      state.show.notes = document.getElementById('show-notes').value;
+      syncToCloud();
+    };
+
+    window.resetNewShow = async function () {
+      if (!confirm('¿Archivar el show actual en el historial e iniciar uno nuevo?')) return;
+
+      const active = getActiveGear();
+      const total = active.length;
+      const c1 = active.filter(g => state.show.checks[1].includes(g.id)).length;
+      const c2 = active.filter(g => state.show.checks[2].includes(g.id)).length;
+      const c3 = active.filter(g => state.show.checks[3].includes(g.id)).length;
+
+      // Archivar solo si hubo algún dato o check cargado
+      if (state.show.venue || c1 > 0 || c2 > 0 || c3 > 0) {
+        try {
+          await addDoc(historyColRef, {
+            venue: state.show.venue || 'Show sin nombre',
+            date: state.show.date || new Date().toISOString().split('T')[0],
+            roadie: state.show.roadie || 'Sin especificar',
+            notes: state.show.notes || '',
+            summary: { c1, c2, c3, total },
+            reportText: buildReportText(),
+            archivedAt: Date.now()
+          });
+        } catch (e) {}
+      }
+
       state.show = {
         venue: '',
         date: new Date().toISOString().split('T')[0],
@@ -637,16 +768,16 @@
       document.getElementById('show-venue').value = '';
       document.getElementById('show-date').value = state.show.date;
       document.getElementById('show-notes').value = '';
-      saveState();
+      await syncToCloud();
       renderAll();
-      showToast('Nuevo show iniciado');
-    }
+      showToast('Show archivado en Historial. ¡Listo para el nuevo!');
+    };
 
     function getActiveGear() {
       return state.gear.filter(g => state.show.activeIds.includes(g.id));
     }
 
-    function openActiveGearModal() {
+    window.openActiveGearModal = function () {
       const list = document.getElementById('active-gear-list');
       list.innerHTML = state.gear.map(item => {
         const checked = state.show.activeIds.includes(item.id);
@@ -661,33 +792,33 @@
         `;
       }).join('');
       document.getElementById('modal-active-gear').classList.remove('hidden');
-    }
+    };
 
-    function toggleActiveGearItem(id) {
+    window.toggleActiveGearItem = function (id) {
       const idx = state.show.activeIds.indexOf(id);
       if (idx > -1) {
         state.show.activeIds.splice(idx, 1);
       } else {
         state.show.activeIds.push(id);
       }
-      saveState();
+      syncToCloud();
       renderAll();
-    }
+    };
 
-    function closeModal(id) {
+    window.closeModal = function (id) {
       document.getElementById(id).classList.add('hidden');
-    }
+    };
 
-    function startStageScan(stage) {
+    window.startStageScan = function (stage) {
       state.currentStage = stage;
       switchTab('scanner');
-    }
+    };
 
-    function setStage(stage) {
+    window.setStage = function (stage) {
       state.currentStage = stage;
       document.getElementById('last-scan-banner').classList.add('hidden');
       renderScannerUI();
-    }
+    };
 
     function renderAll() {
       const activeGear = getActiveGear();
@@ -719,6 +850,7 @@
 
       renderScannerUI();
       renderGearList();
+      renderReport();
     }
 
     function renderScannerUI() {
@@ -758,7 +890,6 @@
         alertTitle.textContent = `Faltan ${missingCount} bulto${missingCount === 1 ? '' : 's'} por verificar`;
       }
 
-      // Ordenar: primero los pendientes para facilitar el descarte
       const sorted = [...activeGear].sort((a, b) => {
         const aOk = checkedIds.includes(a.id) ? 1 : 0;
         const bOk = checkedIds.includes(b.id) ? 1 : 0;
@@ -795,7 +926,7 @@
       }).join('');
     }
 
-    function toggleItemCheck(id, fromQr = false) {
+    window.toggleItemCheck = function (id, fromQr = false) {
       const stage = state.currentStage;
       const list = state.show.checks[stage];
       const idx = list.indexOf(id);
@@ -832,11 +963,11 @@
         }
       }
 
-      saveState();
+      syncToCloud();
       renderAll();
-    }
+    };
 
-    function verifyStageComplete() {
+    window.verifyStageComplete = function () {
       const activeGear = getActiveGear();
       const checkedIds = state.show.checks[state.currentStage] || [];
       const missing = activeGear.filter(g => !checkedIds.includes(g.id));
@@ -847,24 +978,23 @@
         playBeep('error');
         alert(`⚠️ ATENCIÓN: Faltan ${missing.length} ítems:\n\n` + missing.map(m => `• [${m.code}] ${m.name}`).join('\n'));
       }
-    }
+    };
 
-    function resetCurrentStageChecks() {
+    window.resetCurrentStageChecks = function () {
       if (!confirm('¿Reiniciar todos los checks de esta etapa?')) return;
       state.show.checks[state.currentStage] = [];
       document.getElementById('last-scan-banner').classList.add('hidden');
-      saveState();
+      syncToCloud();
       renderAll();
-    }
+    };
 
-    // CÁMARA QR
-    async function toggleCamera() {
+    window.toggleCamera = async function () {
       if (cameraActive) {
         await stopCamera();
       } else {
         await startCamera();
       }
-    }
+    };
 
     async function startCamera() {
       const btn = document.getElementById('btn-camera-toggle');
@@ -886,7 +1016,7 @@
           }
         } catch (e) {}
       } catch (err) {
-        alert('No se pudo abrir la cámara. Asegúrate de dar permisos en Safari y abrir la web con HTTPS.');
+        alert('No se pudo abrir la cámara. Asegúrate de dar permisos en Safari.');
       }
     }
 
@@ -906,7 +1036,7 @@
       document.getElementById('qr-reader').innerHTML = '<span>Toca "Activar Cámara" para leer códigos QR</span>';
     }
 
-    async function toggleTorch() {
+    window.toggleTorch = async function () {
       if (!html5QrCode || !cameraActive) return;
       try {
         torchOn = !torchOn;
@@ -915,7 +1045,7 @@
       } catch (e) {
         showToast('Linterna no disponible en este navegador');
       }
-    }
+    };
 
     function onScanSuccess(decodedText) {
       const cleanCode = decodedText.trim().toUpperCase();
@@ -933,10 +1063,9 @@
       if (!state.show.activeIds.includes(item.id)) {
         state.show.activeIds.push(item.id);
       }
-      toggleItemCheck(item.id, true);
+      window.toggleItemCheck(item.id, true);
     }
 
-    // GESTIÓN DE BODEGA Y QR
     function renderGearList() {
       const container = document.getElementById('gear-list-container');
       container.innerHTML = state.gear.map(item => `
@@ -966,7 +1095,7 @@
       `).join('');
     }
 
-    function openGearFormModal(id = null) {
+    window.openGearFormModal = function (id = null) {
       document.getElementById('edit-gear-id').value = id || '';
       if (id) {
         const item = state.gear.find(g => g.id === id);
@@ -984,9 +1113,9 @@
         document.getElementById('gear-contents').value = '';
       }
       document.getElementById('modal-gear-form').classList.remove('hidden');
-    }
+    };
 
-    function saveGearItem() {
+    window.saveGearItem = function () {
       const id = document.getElementById('edit-gear-id').value;
       const code = document.getElementById('gear-code').value.trim().toUpperCase();
       const name = document.getElementById('gear-name').value.trim();
@@ -1007,22 +1136,22 @@
         state.show.activeIds.push(newId);
       }
 
-      saveState();
+      syncToCloud();
       closeModal('modal-gear-form');
       renderAll();
-      showToast('Equipo guardado');
-    }
+      showToast('Equipo guardado en la nube');
+    };
 
-    function deleteGearItem(id) {
-      if (!confirm('¿Eliminar este equipo del inventario?')) return;
+    window.deleteGearItem = function (id) {
+      if (!confirm('¿Eliminar este equipo de la bodega?')) return;
       state.gear = state.gear.filter(g => g.id !== id);
       state.show.activeIds = state.show.activeIds.filter(aid => aid !== id);
-      saveState();
+      syncToCloud();
       renderAll();
-    }
+    };
 
     let currentQRItem = null;
-    function openQRModal(id) {
+    window.openQRModal = function (id) {
       const item = state.gear.find(g => g.id === id);
       if (!item) return;
       currentQRItem = item;
@@ -1033,9 +1162,9 @@
       box.innerHTML = '';
       new QRCode(box, { text: item.code, width: 180, height: 180 });
       document.getElementById('modal-qr-view').classList.remove('hidden');
-    }
+    };
 
-    function downloadCurrentQR() {
+    window.downloadCurrentQR = function () {
       if (!currentQRItem) return;
       const canvas = document.querySelector('#qr-canvas-container canvas');
       if (!canvas) return;
@@ -1043,9 +1172,9 @@
       link.download = `${currentQRItem.code}-${currentQRItem.name.replace(/\s+/g, '_')}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
-    }
+    };
 
-    function printAllQRs() {
+    window.printAllQRs = function () {
       const grid = document.getElementById('print-grid');
       grid.innerHTML = '';
       state.gear.forEach(item => {
@@ -1063,10 +1192,9 @@
         window.print();
         document.getElementById('print-area').classList.add('hidden');
       }, 300);
-    }
+    };
 
-    // REPORTE WHATSAPP
-    function renderReport() {
+    function buildReportText() {
       const active = getActiveGear();
       const total = active.length;
       const c1 = active.filter(g => state.show.checks[1].includes(g.id)).length;
@@ -1092,18 +1220,79 @@
       } else {
         text += `\n✅ *INVENTARIO 100% COMPLETO Y CARGADO.*`;
       }
-
-      document.getElementById('whatsapp-preview').textContent = text;
+      return text;
     }
 
-    function copyWhatsAppReport() {
+    function renderReport() {
+      document.getElementById('whatsapp-preview').textContent = buildReportText();
+    }
+
+    window.copyWhatsAppReport = function () {
       const text = document.getElementById('whatsapp-preview').textContent;
       navigator.clipboard.writeText(text).then(() => {
         showToast('Reporte copiado para pegar en WhatsApp');
       });
+    };
+
+    function renderHistory() {
+      const badge = document.getElementById('history-count-badge');
+      const container = document.getElementById('history-list-container');
+      badge.textContent = `${state.history.length} guardado${state.history.length === 1 ? '' : 's'}`;
+
+      if (state.history.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-white dark:bg-stageCard border border-slate-200 dark:border-stageBorder text-xs text-slate-400 text-center">Aún no hay shows archivados. Cuando termines un evento y presiones "+ Nuevo Show", quedará guardado aquí.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.history.map((h, idx) => {
+        const s = h.summary || { c1: 0, c2: 0, c3: 0, total: 0 };
+        const complete = s.total > 0 && s.c3 === s.total;
+        return `
+          <div class="bg-white dark:bg-stageCard rounded-2xl border border-slate-200 dark:border-stageBorder p-4 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-sm truncate">${h.venue}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${h.date} • ${h.roadie}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold shrink-0 ${complete ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
+                Van ${s.c3}/${s.total}
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-400">Casa: ${s.c1}/${s.total} • Show: ${s.c2}/${s.total}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="copyHistoryReport(${idx})" class="text-xs font-bold text-emerald-400 hover:underline">Copiar reporte</button>
+                <button onclick="deleteHistoryItem('${h.docId}')" class="text-xs font-bold text-ukRed hover:underline">Borrar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    init();
+    window.copyHistoryReport = function (idx) {
+      const item = state.history[idx];
+      if (!item || !item.reportText) return;
+      navigator.clipboard.writeText(item.reportText).then(() => {
+        showToast('Reporte histórico copiado');
+      });
+    };
+
+    window.deleteHistoryItem = async function (docId) {
+      if (!confirm('¿Eliminar este registro del historial?')) return;
+      try {
+        await deleteDoc(doc(db, 'beatlemania_history', docId));
+        showToast('Registro eliminado');
+      } catch (e) {}
+    };
+
+    applyTheme(state.theme);
+    updateSoundIcon();
+    document.getElementById('show-venue').value = state.show.venue || '';
+    document.getElementById('show-date').value = state.show.date || new Date().toISOString().split('T')[0];
+    document.getElementById('show-roadie').value = state.show.roadie || '';
+    document.getElementById('show-notes').value = state.show.notes || '';
+    renderAll();
   </script>
 </body>
 </html>
