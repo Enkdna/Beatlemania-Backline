@@ -46,16 +46,32 @@
     input[type="text"], textarea, select {
       min-height: 46px;
     }
+    /* Corrección de encuadre 1:1 del visor QR en iOS Safari */
     #qr-reader {
+      position: relative;
+      width: 100% !important;
+      aspect-ratio: 1 / 1;
+      max-height: 340px;
       border: none !important;
       border-radius: 1rem;
       overflow: hidden;
+      background: #000;
     }
     #qr-reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
       border-radius: 1rem;
-      object-fit: cover;
+      display: block;
     }
+    #qr-shaded-region {
+      border-radius: 1rem;
+    }
+    /* Estilo de impresión optimizado para etiquetas térmicas Brother */
     @media print {
+      @page {
+        margin: 4mm;
+      }
       body * {
         visibility: hidden;
       }
@@ -69,6 +85,19 @@
         width: 100%;
         background: white !important;
         color: black !important;
+        padding: 0 !important;
+      }
+      .brother-sticker {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-after: always;
+        break-after: page;
+        border: 2px solid #000;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 12px;
+        text-align: center;
+        max-width: 240px;
       }
     }
   </style>
@@ -288,7 +317,7 @@
           </div>
         </div>
 
-        <div id="qr-reader" class="w-full bg-black/90 min-h-[220px] flex items-center justify-center text-xs text-slate-400">
+        <div id="qr-reader" class="w-full flex items-center justify-center text-xs text-slate-400">
           <span>Toca "Activar Cámara" para leer códigos QR</span>
         </div>
 
@@ -327,7 +356,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-base">Bodega &amp; Etiquetas QR</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Sincronizado en la nube para todo el equipo</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Listo para imprimir en stickers Brother</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="printAllQRs()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-stageDark border border-slate-200 dark:border-stageBorder active:scale-95">
@@ -358,7 +387,6 @@
         </button>
       </div>
 
-      <!-- Historial de Shows Archivados en Firestore -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Historial de Shows Anteriores</h3>
@@ -475,10 +503,9 @@
     </div>
   </div>
 
-  <!-- ÁREA OCULTA PARA IMPRIMIR TODOS LOS QR -->
-  <div id="print-area" class="hidden p-6">
-    <h1 class="text-xl font-black mb-4">BEATLEMANIA CREW — ETIQUETAS QR DE BACKLINE</h1>
-    <div id="print-grid" class="grid grid-cols-3 gap-4"></div>
+  <!-- ÁREA OCULTA PARA IMPRIMIR STICKERS BROTHER -->
+  <div id="print-area" class="hidden">
+    <div id="print-grid"></div>
   </div>
 
   <!-- TOAST -->
@@ -512,7 +539,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Persistencia offline para teatros o casinos sin señal
     enableIndexedDbPersistence(db).catch(() => {});
 
     const DEFAULT_GEAR = [
@@ -580,10 +606,8 @@
       }
     }
 
-    // Escucha en tiempo real de cambios hechos desde cualquier teléfono
     onSnapshot(stateDocRef, (snapshot) => {
       if (!snapshot.exists()) {
-        // Inicializar Firestore por primera vez con los datos locales actuales
         syncToCloud();
         return;
       }
@@ -609,7 +633,6 @@
       localStorage.setItem('bm_gear', JSON.stringify(state.gear));
       localStorage.setItem('bm_show', JSON.stringify(state.show));
 
-      // Actualizar inputs solo si no están siendo editados activamente
       if (document.activeElement?.id !== 'show-venue') document.getElementById('show-venue').value = state.show.venue;
       if (document.activeElement?.id !== 'show-date') document.getElementById('show-date').value = state.show.date;
       if (document.activeElement?.id !== 'show-roadie') document.getElementById('show-roadie').value = state.show.roadie;
@@ -622,14 +645,12 @@
       setCloudStatus(false, 'Modo offline (guardado local)');
     });
 
-    // Escucha en tiempo real del historial de shows
     const historyQuery = query(historyColRef, orderBy('archivedAt', 'desc'), limit(25));
     onSnapshot(historyQuery, (snap) => {
       state.history = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
       renderHistory();
     }, () => {});
 
-    // EXPONER FUNCIONES AL DOM
     window.toggleTheme = function () {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       localStorage.setItem('bm_theme', state.theme);
@@ -742,7 +763,6 @@
       const c2 = active.filter(g => state.show.checks[2].includes(g.id)).length;
       const c3 = active.filter(g => state.show.checks[3].includes(g.id)).length;
 
-      // Archivar solo si hubo algún dato o check cargado
       if (state.show.venue || c1 > 0 || c2 > 0 || c3 > 0) {
         try {
           await addDoc(historyColRef, {
@@ -998,11 +1018,18 @@
 
     async function startCamera() {
       const btn = document.getElementById('btn-camera-toggle');
+      const readerEl = document.getElementById('qr-reader');
       try {
+        readerEl.innerHTML = '';
         html5QrCode = new Html5Qrcode('qr-reader');
+        const boxSize = Math.min(220, Math.floor(readerEl.clientWidth * 0.68));
         await html5QrCode.start(
           { facingMode: 'environment' },
-          { fps: 12, qrbox: { width: 220, height: 220 } },
+          {
+            fps: 12,
+            aspectRatio: 1.0,
+            qrbox: { width: boxSize, height: boxSize }
+          },
           onScanSuccess
         );
         cameraActive = true;
@@ -1016,6 +1043,7 @@
           }
         } catch (e) {}
       } catch (err) {
+        readerEl.innerHTML = '<span>Toca "Activar Cámara" para leer códigos QR</span>';
         alert('No se pudo abrir la cámara. Asegúrate de dar permisos en Safari.');
       }
     }
@@ -1174,24 +1202,49 @@
       link.click();
     };
 
+    // Impresión optimizada para stickers Brother (1 etiqueta centrada por corte)
     window.printAllQRs = function () {
       const grid = document.getElementById('print-grid');
       grid.innerHTML = '';
       state.gear.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'border border-black p-3 text-center flex flex-col items-center';
+        card.className = 'brother-sticker flex flex-col items-center justify-center';
+        const header = document.createElement('div');
+        header.className = 'text-[10px] font-black tracking-widest uppercase mb-0.5';
+        header.textContent = 'BEATLEMANIA CREW';
+
+        const codeBadge = document.createElement('div');
+        codeBadge.className = 'font-mono font-black text-base mb-1.5';
+        codeBadge.textContent = item.code;
+
         const qrDiv = document.createElement('div');
-        card.innerHTML = `<div class="font-black text-sm mb-1">${item.code}</div>`;
+        qrDiv.className = 'my-1';
+
+        const title = document.createElement('div');
+        title.className = 'font-extrabold text-xs mt-1.5 leading-tight';
+        title.textContent = item.name;
+
+        card.appendChild(header);
+        card.appendChild(codeBadge);
         card.appendChild(qrDiv);
-        card.innerHTML += `<div class="font-bold text-xs mt-1">${item.name}</div>`;
+        card.appendChild(title);
         grid.appendChild(card);
-        new QRCode(card.children[1], { text: item.code, width: 110, height: 110 });
+
+        new QRCode(qrDiv, {
+          text: item.code,
+          width: 130,
+          height: 130,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
       });
+
       document.getElementById('print-area').classList.remove('hidden');
       setTimeout(() => {
         window.print();
         document.getElementById('print-area').classList.add('hidden');
-      }, 300);
+      }, 350);
     };
 
     function buildReportText() {
