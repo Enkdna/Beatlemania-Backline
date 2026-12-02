@@ -5,7 +5,125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Beatlemania" />
+  <meta name="application-name" content="Beatlemania" />
+  <meta name="theme-color" content="#0B1020" />
   <title>Beatlemania Crew — Backline & Gear Check QR</title>
+
+  <!-- Ícono integrado estilo parche de bombo Beatlemania (iOS / Android / Navegador) -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon-icon" rel="icon" type="image/png" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <script>
+    (function generateBeatlemaniaIcon() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo azul marino británico oscuro
+      ctx.fillStyle = '#0B1020';
+      ctx.fillRect(0, 0, size, size);
+
+      // Aro exterior metálico del bombo
+      const cx = size / 2;
+      const cy = size / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fill();
+
+      // Parche blanco del bombo Ludwig
+      ctx.beginPath();
+      ctx.arc(cx, cy, 208, 0, Math.PI * 2);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+
+      // Borde interno fino negro
+      ctx.beginPath();
+      ctx.arc(cx, cy, 196, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#1E293B';
+      ctx.stroke();
+
+      // Pequeña bandera UK arriba del parche
+      const flagW = 72;
+      const flagH = 38;
+      const fx = cx - flagW / 2;
+      const fy = 96;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(fx, fy, flagW, flagH, 6);
+      ctx.clip();
+      ctx.fillStyle = '#012169';
+      ctx.fillRect(fx, fy, flagW, flagH);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy); ctx.lineTo(fx + flagW, fy + flagH);
+      ctx.moveTo(fx + flagW, fy); ctx.lineTo(fx, fy + flagH);
+      ctx.stroke();
+      ctx.strokeStyle = '#C8102E';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(cx - 7, fy, 14, flagH);
+      ctx.fillRect(fx, fy + flagH / 2 - 7, flagW, 14);
+      ctx.fillStyle = '#C8102E';
+      ctx.fillRect(cx - 4, fy, 8, flagH);
+      ctx.fillRect(fx, fy + flagH / 2 - 4, flagW, 8);
+      ctx.restore();
+
+      // Tipografía clásica estilo Beatlemania (con B y T características)
+      ctx.fillStyle = '#090D16';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // "BEATLE" con T caída clásica
+      ctx.font = '900 62px Georgia, "Times New Roman", serif';
+      ctx.fillText('BEATLE', cx, cy - 16);
+
+      // "MANIA"
+      ctx.font = '900 58px Georgia, "Times New Roman", serif';
+      ctx.fillText('MANIA', cx, cy + 44);
+
+      // Línea roja inferior + "CREW"
+      ctx.fillStyle = '#C8102E';
+      ctx.beginPath();
+      ctx.roundRect(cx - 64, cy + 92, 128, 30, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('BACKLINE QR', cx, cy + 108);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('apple-touch-icon').href = dataUrl;
+      document.getElementById('favicon-icon').href = dataUrl;
+
+      const manifest = {
+        name: 'Beatlemania Backline QR',
+        short_name: 'Beatlemania',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0B1020',
+        theme_color: '#0B1020',
+        icons: [
+          {
+            src: dataUrl,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('app-manifest').href = URL.createObjectURL(manifestBlob);
+    })();
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -131,7 +249,7 @@
           <div class="flex items-center gap-1.5">
             <h1 class="font-black tracking-tight text-base sm:text-lg truncate">BEATLEMANIA</h1>
             <span class="bg-ukRed text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">CREW</span>
-            <span class="text-[10px] font-mono text-slate-400">v2.2</span>
+            <span class="text-[10px] font-mono text-slate-400">v2.3</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
@@ -376,7 +494,6 @@
           </button>
         </div>
 
-        <!-- Botones de carga de base de datos desde Excel -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
           <button onclick="loadOfficialBeatlemaniaGear()" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-ukNavy text-white shadow active:scale-[0.99] transition flex items-center justify-center gap-2">
             <span>⚡ Cargar Planilla Teatro Oriente (21)</span>
@@ -568,7 +685,6 @@
 
     enableIndexedDbPersistence(db).catch(() => {});
 
-    // INVENTARIO REAL DE BEATLEMANIA (21 BULTOS QR - PLANILLA TEATRO ORIENTE)
     const OFFICIAL_GEAR = [
       { id: '1', code: 'BM-001', name: 'Acústica Pera', category: 'Instrumentos', contents: 'Strap + pinza + capo amarillo + Poly' },
       { id: '2', code: 'BM-002', name: 'J300 Mario', category: 'Instrumentos', contents: 'Strap + pinza + capo rojo + Poly' },
@@ -594,8 +710,8 @@
     ];
 
     let state = {
-      gear: JSON.parse(localStorage.getItem('bm_gear_v22')) || OFFICIAL_GEAR,
-      show: JSON.parse(localStorage.getItem('bm_show_v22')) || {
+      gear: JSON.parse(localStorage.getItem('bm_gear_v23')) || OFFICIAL_GEAR,
+      show: JSON.parse(localStorage.getItem('bm_show_v23')) || {
         venue: 'Teatro Oriente',
         date: new Date().toISOString().split('T')[0],
         roadie: '',
@@ -633,8 +749,8 @@
     }
 
     async function syncToCloud() {
-      localStorage.setItem('bm_gear_v22', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show_v22', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v23', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v23', JSON.stringify(state.show));
       if (isRemoteUpdate) return;
       try {
         await setDoc(stateDocRef, {
@@ -672,8 +788,8 @@
           }
         };
       }
-      localStorage.setItem('bm_gear_v22', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show_v22', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v23', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v23', JSON.stringify(state.show));
 
       if (document.activeElement?.id !== 'show-venue') document.getElementById('show-venue').value = state.show.venue;
       if (document.activeElement?.id !== 'show-date') document.getElementById('show-date').value = state.show.date;
@@ -703,7 +819,6 @@
       showToast('¡Base de datos actualizada con los 21 ítems reales!');
     };
 
-    // IMPORTADOR INTELIGENTE DE PLANILLAS EXCEL (.xlsx) DE MARIO
     window.handleExcelImport = function (event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -719,15 +834,12 @@
 
           const parsedItems = [];
           let currentContainer = null;
-
-          // Detectar encabezados de maletas (en negrita o palabras clave) vs contenido
           const containerKeywords = ['MALETA', 'CASE', 'BOLSO', 'ATRILES', 'BATERIA'];
 
           for (let r = range.s.r; r <= range.e.r; r++) {
             const cellAddress = XLSX.utils.encode_cell({ r, c: 0 });
             const cell = sheet[cellAddress];
             if (!cell || cell.v === undefined || cell.v === null) {
-              // Fila vacía separa bloques
               if (currentContainer) {
                 parsedItems.push(currentContainer);
                 currentContainer = null;
@@ -751,7 +863,6 @@
             } else if (currentContainer) {
               currentContainer.contentsList.push(rawText);
             } else {
-              // Ítem individual (ej: guitarra, bajo, teclado con "+ accesorios")
               const parts = rawText.split('+');
               const mainName = parts[0].trim();
               const extra = parts.slice(1).map(p => p.trim()).filter(Boolean).join(' + ');
