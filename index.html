@@ -7,97 +7,86 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Beatlemania" />
   <meta name="application-name" content="Beatlemania" />
-  <meta name="theme-color" content="#0B1020" />
+  <meta name="theme-color" content="#012169" />
   <title>Beatlemania Crew — Backline & Gear Check QR</title>
 
-  <!-- Ícono integrado estilo parche de bombo Beatlemania (iOS / Android / Navegador) -->
+  <!-- Ícono integrado: Bandera Británica (Union Jack) pura -->
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="favicon-icon" rel="icon" type="image/png" href="" />
   <link id="app-manifest" rel="manifest" href="" />
 
   <script>
-    (function generateBeatlemaniaIcon() {
+    (function generateUKFlagIcon() {
       const size = 512;
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
 
-      // Fondo azul marino británico oscuro
-      ctx.fillStyle = '#0B1020';
-      ctx.fillRect(0, 0, size, size);
-
-      // Aro exterior metálico del bombo
       const cx = size / 2;
       const cy = size / 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 224, 0, Math.PI * 2);
-      ctx.fillStyle = '#CBD5E1';
-      ctx.fill();
 
-      // Parche blanco del bombo Ludwig
-      ctx.beginPath();
-      ctx.arc(cx, cy, 208, 0, Math.PI * 2);
-      ctx.fillStyle = '#F8FAFC';
-      ctx.fill();
-
-      // Borde interno fino negro
-      ctx.beginPath();
-      ctx.arc(cx, cy, 196, 0, Math.PI * 2);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#1E293B';
-      ctx.stroke();
-
-      // Pequeña bandera UK arriba del parche
-      const flagW = 72;
-      const flagH = 38;
-      const fx = cx - flagW / 2;
-      const fy = 96;
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(fx, fy, flagW, flagH, 6);
-      ctx.clip();
+      // Fondo azul marino británico oficial (#012169)
       ctx.fillStyle = '#012169';
-      ctx.fillRect(fx, fy, flagW, flagH);
+      ctx.fillRect(0, 0, size, size);
+
+      // Aspas blancas diagonales (Cruz de San Andrés)
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 9;
+      ctx.lineWidth = 104;
       ctx.beginPath();
-      ctx.moveTo(fx, fy); ctx.lineTo(fx + flagW, fy + flagH);
-      ctx.moveTo(fx + flagW, fy); ctx.lineTo(fx, fy + flagH);
+      ctx.moveTo(0, 0); ctx.lineTo(size, size);
+      ctx.moveTo(size, 0); ctx.lineTo(0, size);
       ctx.stroke();
-      ctx.strokeStyle = '#C8102E';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(cx - 7, fy, 14, flagH);
-      ctx.fillRect(fx, fy + flagH / 2 - 7, flagW, 14);
+
+      // Aspas rojas diagonales escalonadas (Cruz de San Patricio oficial)
       ctx.fillStyle = '#C8102E';
-      ctx.fillRect(cx - 4, fy, 8, flagH);
-      ctx.fillRect(fx, fy + flagH / 2 - 4, flagW, 8);
-      ctx.restore();
+      const diagOffset = 34;
 
-      // Tipografía clásica estilo Beatlemania (con B y T características)
-      ctx.fillStyle = '#090D16';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      // "BEATLE" con T caída clásica
-      ctx.font = '900 62px Georgia, "Times New Roman", serif';
-      ctx.fillText('BEATLE', cx, cy - 16);
-
-      // "MANIA"
-      ctx.font = '900 58px Georgia, "Times New Roman", serif';
-      ctx.fillText('MANIA', cx, cy + 44);
-
-      // Línea roja inferior + "CREW"
-      ctx.fillStyle = '#C8102E';
+      // Cuadrante superior izquierdo
       ctx.beginPath();
-      ctx.roundRect(cx - 64, cy + 92, 128, 30, 8);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx - diagOffset, cy);
+      ctx.lineTo(0, diagOffset);
+      ctx.closePath();
       ctx.fill();
 
+      // Cuadrante superior derecho
+      ctx.beginPath();
+      ctx.moveTo(size, 0);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy - diagOffset);
+      ctx.lineTo(size - diagOffset, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cuadrante inferior derecho
+      ctx.beginPath();
+      ctx.moveTo(size, size);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + diagOffset, cy);
+      ctx.lineTo(size, size - diagOffset);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cuadrante inferior izquierdo
+      ctx.beginPath();
+      ctx.moveTo(0, size);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + diagOffset);
+      ctx.lineTo(diagOffset, size);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fimbriación blanca de la Cruz de San Jorge
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText('BACKLINE QR', cx, cy + 108);
+      ctx.fillRect(cx - 86, 0, 172, size);
+      ctx.fillRect(0, cy - 86, size, 172);
+
+      // Cruz roja central de San Jorge (#C8102E)
+      ctx.fillStyle = '#C8102E';
+      ctx.fillRect(cx - 52, 0, 104, size);
+      ctx.fillRect(0, cy - 52, size, 104);
 
       const dataUrl = canvas.toDataURL('image/png');
       document.getElementById('apple-touch-icon').href = dataUrl;
@@ -109,7 +98,7 @@
         start_url: '.',
         display: 'standalone',
         background_color: '#0B1020',
-        theme_color: '#0B1020',
+        theme_color: '#012169',
         icons: [
           {
             src: dataUrl,
@@ -249,7 +238,7 @@
           <div class="flex items-center gap-1.5">
             <h1 class="font-black tracking-tight text-base sm:text-lg truncate">BEATLEMANIA</h1>
             <span class="bg-ukRed text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">CREW</span>
-            <span class="text-[10px] font-mono text-slate-400">v2.3</span>
+            <span class="text-[10px] font-mono text-slate-400">v2.4</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
@@ -710,8 +699,8 @@
     ];
 
     let state = {
-      gear: JSON.parse(localStorage.getItem('bm_gear_v23')) || OFFICIAL_GEAR,
-      show: JSON.parse(localStorage.getItem('bm_show_v23')) || {
+      gear: JSON.parse(localStorage.getItem('bm_gear_v24')) || OFFICIAL_GEAR,
+      show: JSON.parse(localStorage.getItem('bm_show_v24')) || {
         venue: 'Teatro Oriente',
         date: new Date().toISOString().split('T')[0],
         roadie: '',
@@ -749,8 +738,8 @@
     }
 
     async function syncToCloud() {
-      localStorage.setItem('bm_gear_v23', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show_v23', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v24', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v24', JSON.stringify(state.show));
       if (isRemoteUpdate) return;
       try {
         await setDoc(stateDocRef, {
@@ -788,8 +777,8 @@
           }
         };
       }
-      localStorage.setItem('bm_gear_v23', JSON.stringify(state.gear));
-      localStorage.setItem('bm_show_v23', JSON.stringify(state.show));
+      localStorage.setItem('bm_gear_v24', JSON.stringify(state.gear));
+      localStorage.setItem('bm_show_v24', JSON.stringify(state.show));
 
       if (document.activeElement?.id !== 'show-venue') document.getElementById('show-venue').value = state.show.venue;
       if (document.activeElement?.id !== 'show-date') document.getElementById('show-date').value = state.show.date;
